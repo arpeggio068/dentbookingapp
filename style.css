@@ -1,0 +1,302 @@
+@font-face {
+  font-family: "Sarabun";
+  src: url("./public/fonts/Sarabun-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sarabun";
+  src: url("./public/fonts/Sarabun-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Sarabun", Arial, sans-serif;
+  font-size: 16px;
+  background-color: #ffffff;
+}
+
+.booking-wrapper {
+  max-width: 1000px;
+  margin: 20px auto;
+}
+
+.page-heading {
+  color: #696416;
+  text-align: center;
+}
+
+.page-heading h5 {
+  margin-bottom: 0.35rem;
+}
+
+.appointment-card {
+  max-width: 800px;
+  margin-right: auto;
+  margin-left: auto;
+  overflow: visible;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+}
+
+.appointment-card .card-header {
+  padding: 0.75rem 1rem;
+  border-radius: calc(0.5rem - 1px) calc(0.5rem - 1px) 0 0;
+}
+
+.appointment-card .card-body {
+  padding: 1.5rem;
+  background-color: #fcfadd;
+  border-radius: 0 0 calc(0.5rem - 1px) calc(0.5rem - 1px);
+}
+
+.form-control,
+.form-select {
+  min-height: 48px;
+  font-size: 1rem;
+  border-radius: 0.4rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-text {
+  font-size: 0.875rem;
+}
+
+.booking-warning {
+  color: #842029;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border-left: 5px solid #dc3545;
+}
+
+.booking-warning ol li {
+  margin-bottom: 0.25rem;
+}
+
+.booking-warning ol li:last-child {
+  margin-bottom: 0;
+}
+
+.booking-warning hr {
+  border-top-color: rgba(132, 32, 41, 0.35);
+}
+
+.booking-warning .form-check-input,
+.booking-warning .form-check-label {
+  cursor: pointer;
+}
+
+.booking-button {
+  min-width: 180px;
+  padding: 0.65rem 2rem;
+  font-weight: 700;
+}
+
+.contact-text {
+  color: #795548;
+  font-size: 0.9rem;
+}
+
+/* Loading overlay */
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f0530a;
+  background-color: rgba(255, 255, 255, 0.82);
+  border-radius: 0.5rem;
+}
+
+.loading-content {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background-color: #ffffff;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.12);
+}
+
+/* --------------------------------------------------
+   jQuery UI Datepicker
+-------------------------------------------------- */
+
+.ui-datepicker {
+  z-index: 1100 !important;
+  width: 19rem;
+  padding: 0.4rem;
+  font-family: "Sarabun", Arial, sans-serif;
+  font-size: 1rem;
+  background-color: #ffffff;
+  border: 1px solid #ced4da;
+  border-radius: 0.4rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.ui-datepicker .ui-datepicker-header {
+  position: relative;
+  padding: 0.55rem 2.5rem;
+  color: #212529;
+  background: #e9ecef;
+  border: 1px solid #dee2e6;
+  border-radius: 0.3rem;
+}
+
+.ui-datepicker .ui-datepicker-title {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.ui-datepicker table {
+  width: 100%;
+  margin: 0.4rem 0 0;
+  border-collapse: collapse;
+}
+
+.ui-datepicker th {
+  padding: 0.45rem 0.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ui-datepicker td {
+  padding: 1px;
+}
+
+.ui-datepicker td span,
+.ui-datepicker td a {
+  display: block;
+  padding: 0.45rem 0.3rem;
+  color: #495057;
+  text-align: center;
+  text-decoration: none;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+}
+
+.ui-datepicker td a:hover {
+  color: #ffffff;
+  background: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.ui-datepicker .ui-state-active {
+  color: #ffffff;
+  background: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.ui-datepicker .ui-state-highlight {
+  color: #212529;
+  background: #fff3cd;
+  border-color: #ffecb5;
+}
+
+.ui-datepicker .ui-state-disabled {
+  opacity: 0.4;
+}
+
+/* ปุ่มเดือนก่อนหน้าและเดือนถัดไป */
+
+.ui-datepicker .ui-datepicker-prev,
+.ui-datepicker .ui-datepicker-next {
+  position: absolute;
+  top: 50%;
+  width: 2rem;
+  height: 2rem;
+  margin-top: -1rem;
+  cursor: pointer;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.ui-datepicker .ui-datepicker-prev {
+  left: 0.35rem;
+}
+
+.ui-datepicker .ui-datepicker-next {
+  right: 0.35rem;
+}
+
+.ui-datepicker .ui-datepicker-prev:hover,
+.ui-datepicker .ui-datepicker-next:hover {
+  background-color: rgba(13, 110, 253, 0.12);
+  border: 0;
+}
+
+/* ไม่ใช้ภาพ ui-icons ของ jQuery UI */
+
+.ui-datepicker .ui-datepicker-prev .ui-icon,
+.ui-datepicker .ui-datepicker-next .ui-icon {
+  display: none;
+}
+
+/* วาดลูกศรด้วย CSS */
+
+.ui-datepicker .ui-datepicker-prev::after,
+.ui-datepicker .ui-datepicker-next::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  content: "";
+  border-right: 2px solid #212529;
+  border-bottom: 2px solid #212529;
+}
+
+.ui-datepicker .ui-datepicker-prev::after {
+  transform: translate(-35%, -50%) rotate(135deg);
+}
+
+.ui-datepicker .ui-datepicker-next::after {
+  transform: translate(-65%, -50%) rotate(-45deg);
+}
+
+@media (max-width: 575.98px) {
+  .booking-wrapper {
+    margin: 10px auto;
+  }
+
+  #maincontainer {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .appointment-card .card-body {
+    padding: 1rem;
+  }
+
+  .ui-datepicker {
+    width: calc(100vw - 40px);
+    max-width: 19rem;
+  }
+
+  .booking-button {
+    width: 100%;
+  }
+}

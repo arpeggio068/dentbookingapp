@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>จองคิวนัดทันตกรรม</title>
+
+  <link rel="stylesheet" href="public/css/jquery-ui.css">
+  <link rel="stylesheet" href="public/css/jquery-ui.theme.css">
+  <link rel="stylesheet" href="public/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="booking-wrapper">
+    <div id="maincontainer" class="container position-relative">
+
+      <div class="page-heading mb-4">
+        <h5>จองคิวนัดทันตกรรมในเวลาราชการ</h5>
+        <h5>สำหรับสิทธิข้าราชการ/เบิกได้/ประกันสังคม</h5>
+      </div>
+
+      <form id="userform" class="my-4" onsubmit="afterButtonClick(event)" novalidate>
+
+        <!-- ข้อมูลส่วนตัว -->
+        <section id="personalInfoCard" class="card appointment-card mb-4">
+
+          <div class="card-header bg-primary text-white text-center">
+            <h6 class="mb-0">ข้อมูลส่วนตัว</h6>
+          </div>
+
+          <div class="card-body">
+
+            <div class="mb-3">
+              <input type="text" id="name" name="filltext"  class="form-control"
+                value="" placeholder="ชื่อ สกุล" required>
+
+              <div class="invalid-feedback">กรุณากรอกชื่อและนามสกุล</div>
+
+              <div class="form-text text-primary">ชื่อ นามสกุลจริง เช่น สมชาย คิดดี</div>
+            </div>
+
+            <div class="mb-3">
+              <input
+                type="text" value=""
+                id="tel"
+                name="filltext"
+                class="form-control"
+                placeholder="เบอร์โทรศัพท์มือถือ"
+                pattern="[0][0-9]{2}-[0-9]{7}"                
+                maxlength="11"
+                oninput="this.value = phoneFormat(this.value)"
+                required
+              >
+
+              <div id="telpattern" class="invalid-feedback">รูปแบบเบอร์โทรไม่ถูกต้อง</div>
+
+              <div class="form-text text-primary">รูปแบบเบอร์โทร เช่น 088-9995555</div>
+            </div>
+
+            <div class="mb-3">
+              <input type="text" value="" id="department" name="filltext" class="form-control"
+                placeholder="หน่วยงานที่สังกัด"  required>
+
+              <div class="invalid-feedback">กรุณากรอกหน่วยงานที่สังกัด</div>
+            </div>
+
+            <div class="mb-0">
+              <select id="insit" name="insit" class="form-select select-insit" required>
+                <option selected disabled value="">สิทธิการรักษา</option>
+                <option value="ข้าราชการ">ข้าราชการ</option>
+                <option value="เบิกได้">
+                  เบิกได้จากหน่วยงานต้นสังกัด
+                </option>
+                <option value="ประกันสังคม">ประกันสังคม</option>
+              </select>
+
+              <div class="invalid-feedback">กรุณาเลือกสิทธิการรักษา</div>
+            </div>
+
+            <input type="hidden" id="note" value="">
+
+          </div>
+        </section>
+
+        <!-- เลือกนัด -->
+        <section id="appointmentCard" class="card appointment-card mb-4">
+
+          <div class="card-header bg-primary text-white text-center">
+            <h6 class="mb-0">เลือกนัด</h6>
+          </div>
+
+          <div class="card-body">
+
+            <div class="mb-3">
+              <input
+                type="text"
+                id="datepicker"
+                class="form-control"
+                placeholder="เลือกวันนัด"
+                autocomplete="off"
+                readonly
+                onchange="afterDatePickerChange()"
+                required
+              >
+
+              <div class="invalid-feedback">เลือกวันนัดจากปฏิทินเท่านั้น</div>
+            </div>
+
+            <div id="create" class="mb-3">
+              <select  id="time" name="time-choose"  class="form-select select-time" required>
+
+              </select>
+
+              <div class="invalid-feedback">โปรดเลือกเวลานัด</div>
+            </div>
+
+            <div id="display_error" class="mb-3"></div>
+
+            <div class="alert alert-warning booking-warning mb-3" role="alert">
+              <div class="fw-bold mb-2">
+                กลุ่มงานทันตกรรมขอสงวนสิทธิ์ยกเลิกการจองคิว
+                หากพบกรณีดังต่อไปนี้
+              </div>
+
+              <ol class="mb-3 ps-4">
+                <li>ให้ข้อมูลชื่อ-สกุลไม่ครบถ้วน</li>
+                <li>โทรติดต่อไม่ได้ หรือเบอร์โทรศัพท์ไม่ถูกต้อง</li>
+                <li>แจ้งสิทธิการรักษาไม่ตรงกับความเป็นจริง</li>
+              </ol>
+
+              <hr class="my-3">
+
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="acknowledgeWarning" required>
+
+                <label class="form-check-label fw-bold" for="acknowledgeWarning">
+                  ยอมรับเงื่อนไขการจองคิว
+                </label>
+
+                <div class="invalid-feedback">กรุณากดยอมรับเงื่อนไขการจองคิว</div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button id="save-btn" type="submit" class="btn btn-primary booking-button">
+                จองนัด
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+        <p id="p_str" class="contact-text text-center mb-0">
+          ติดต่อกลุ่มงานทันตกรรม โทร (053) 791206 ต่อ 313
+          หรือโทร 064-9085153
+        </p>
+
+      </form>
+
+      <div
+        id="loading"
+        class="loading-overlay invisible"
+        aria-live="polite"
+      >
+        <div class="loading-content">
+          <span
+            class="spinner-border spinner-border-sm"
+            role="status"
+            aria-hidden="true"
+          ></span>
+
+          <span>โปรดรอ...</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="public/js/jquery-3.6.0.js"></script>
+  <script src="public/js/jquery-ui.js"></script>
+  <script src="public/js/bootstrap.bundle.min.js"></script>
+  <script src="public/js/sweetalert2.all.min.js"></script>
+  <script src="index.js"></script>
+
+</body>
+</html>
