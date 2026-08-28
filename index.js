@@ -658,9 +658,7 @@ async function afterDatePickerChange(){
 
 //---------------------- call api func ------------------------------------------------------------------------
 
-async function setAddViewInit(){
-    loadingStart()
-    letGoTrim();
+async function setAddViewInit(){    
 
     const webId = getTokenFromUrl()
 
@@ -1057,7 +1055,8 @@ const mainUrl = "https://script.google.com/macros/s/AKfycbzSYPNr6CsRhPZ_ptZTW9Ll
 
    
   document.addEventListener("DOMContentLoaded", async function(){
-      
+      loadingStart()
+      letGoTrim();
       initValidationEvents();
       await setAddViewInit()
   });       
