@@ -423,50 +423,30 @@ function checkDateFormat(){
 //---------------Check Validate Function                 ----------------------------//
 //-----------------------------------------------------------------------------------//
 
-  function resetTimeOption(){
-    const dateStr = $('#datepicker').val()
-    const day = new Date(convertDateStr(dateStr)).getDay()
-    let optionHTML = ""      
-    if(day === 1 || day === 4){
-      optionHTML = `
-        <option disabled selected value="">เลือกเวลา</option>
-        <option value="8:30">8:30</option>
-        <option value="9:00">9:00</option>
-        <option value="9:30">9:30</option>
-        <option value="10:00">10:00</option>
-        <option value="11:00">11:00</option>
-        <option value="13:00">13:00</option>
-        <option value="13:05">13:05</option>
-        <option value="13:10">13:10</option>
-        <option value="14:00">14:00</option>
-        <option value="14:05">14:05</option>
-        <option value="14:10">14:10</option>
-      `
+function resetTimeOption(){
+  const dateStr = $('#datepicker').val();
+  const appointmentDate = new Date(convertDateStr(dateStr));
+  const day = appointmentDate.getDay();
+  const cutDate = new Date(2026, 9, 5).setHours(0,0,0,0);
+  const morning = ["8:30","9:00","9:30","10:00","11:00"];
+  const afternoonFull = ["13:00","13:05","13:10","14:00","14:05","14:10"];
+  const afternoon = ["13:00","13:10","14:00","14:10"];
+  let times = [];
+  if(!Number.isNaN(appointmentDate.getTime())){
+    if(appointmentDate.setHours(0,0,0,0) < cutDate){
+      times = day <= 2 ? [...morning, ...afternoonFull] : afternoon;
+    } else if(day === 1 || day === 4){
+      times = [...morning, ...afternoonFull];
+    } else if(day === 5){
+      times = morning;
+    } else {
+      times = afternoon;
     }
-    else if(day === 5){
-       optionHTML = `
-        <option disabled selected value="">เลือกเวลา</option>
-        <option value="8:30">8:30</option>
-        <option value="9:00">9:00</option>
-        <option value="9:30">9:30</option>
-        <option value="10:00">10:00</option>
-        <option value="11:00">11:00</option>        
-      `
-    }
-    else{
-      optionHTML = `
-        <option disabled selected value="">เลือกเวลา</option>       
-        <option value="13:00">13:00</option>
-        <option value="13:10">13:10</option>
-        <option value="14:00">14:00</option>
-        <option value="14:10">14:10</option>
-      `
-    }
-    
-
-    document.getElementById('time').innerHTML = optionHTML;
-    
   }
+  let optionHTML = '<option disabled selected value="">เลือกเวลา</option>';
+  optionHTML += times.map(time => `<option value="${time}">${time}</option>`).join("");
+  document.getElementById('time').innerHTML = optionHTML;
+}
 
 
 function setTimeSelector(timeArray){
