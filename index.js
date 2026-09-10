@@ -171,129 +171,11 @@ function getTokenFromUrl() {
   }
   
 
-  function addDayToCurrentDate(days){
+function addDayToCurrentDate(days){
     let currentDate = new Date();
     return new Date(currentDate.setDate(currentDate.getDate() + days)).setHours(0,0,0,0);
-  } 
+} 
 
-
-/*
-  function checkDateFormat(){
-    let chooseDate = document.getElementById('datepicker').value;
-    let dayFormat = chooseDate.split('/');
-    let date = dayFormat[0];
-    let month = dayFormat[1];
-    let year = dayFormat[2];
-    let thisYear = new Date().getFullYear();
-    let numberDaysBefore = new Date(addDayToCurrentDate(3));
-    const max_day = 75
-    let maxDayDaysBefore = new Date(addDayToCurrentDate(max_day));
-    let userDate = new Date(convertDateStr(chooseDate));    
-    let time = document.getElementById('time').value.trim();   
-    
-    if(dayFormat.length != 3 || isFloat(date) || isFloat(month) || isFloat(year) ){
-         Swal.fire({
-                     position: 'center',
-                     icon: 'error',
-                     title: 'รูปแบบวันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!'
-                     
-                  })
-        
-         chooseDate = "";
-      return false;
-    }
-
-    if((Number(date) < 10 && date.length > 1) || (Number(month) < 10 && month.length > 1) || (year.length != 4)){
-         Swal.fire({
-                     position: 'center',
-                     icon: 'error',
-                     title: 'รูปแบบวันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!'
-                     
-                  })
-        
-         chooseDate = "";
-      return false;
-    }
-
-    if(disabledDaysArray.includes(chooseDate)){
-         Swal.fire({
-                     position: 'center',
-                     icon: 'error',
-                     title: 'ตรงกับวันหยุด โปรดเลือกจากปฏิทินเท่านั้น!'
-                     
-                  })         
-        
-        chooseDate = "";
-      return false;
-    }
-
-    if(date <1 || date > 31 || month < 1 || month > 12 || year > thisYear+1){
-         Swal.fire({
-                     position: 'center',
-                     icon: 'error',
-                     title: 'รูปแบบวันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!'
-                     
-                  })  
-        
-        chooseDate = "";
-      return false;
-    }
-
-    if(checkLeapYears(year) === true && month == 2 && date > 29 || month == 4 && date == 31 || 
-            checkLeapYears(year) === false && month == 2 && date > 28 ||  month == 6 && date == 31 ||
-            month == 9 && date == 31  || month == 11 && date == 31){ 
-              Swal.fire({
-                     position: 'center',
-                     icon: 'error',
-                     title: 'รูปแบบวันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!'
-                     
-                  })                 
-              
-        chooseDate = "";     
-      return false;
-    }
-    
-    if(userDate < numberDaysBefore || userDate > maxDayDaysBefore){
-         Swal.fire({
-                     position: 'center',
-                     icon: 'error',
-                     title: 'โปรดจองนัดล่วงหน้าอย่างน้อย 3 วัน และไม่เกิน ' + max_day +" วัน"
-                     
-                  })      
-        
-        chooseDate = "";
-      return false;
-    }
-
-    if(userDate.getDay() == 0  || userDate.getDay() == 6){
-          Swal.fire({
-                     position: 'center',
-                     icon: 'error',
-                     title: 'งดนัดวันเสาร์ อาทิตย์!'
-                     
-                  })   
-        
-       chooseDate = "";
-      return false;
-    }
-
-    if(time.length == 0){
-         document.getElementById("display_error").innerHTML = "โปรดเลือกเวลานัด!";
-         document.getElementById("display_error").style = "color:red";
-         setTimeout(function(){
-           document.getElementById("display_error").innerHTML = "";
-           //document.getElementById("display_error").style = "color:green";
-         },5000);
-         
-      return false;
-    }   
-
-       
-    return true;
-  
-    
-  }
-*/
 
 function checkDateFormat(){
   const dateInput = document.getElementById("datepicker");
@@ -302,24 +184,24 @@ function checkDateFormat(){
   const chooseDate = dateInput.value.trim();
   const time = timeInput.value.trim();
   const maxDay = 75;
+  const cutDate = new Date(2026, 9, 5).setHours(0,0,0,0);
 
   function showDateError(message){
     dateInput.value = "";
     dateInput.classList.add("is-invalid");
     Swal.fire({
-      position: "center",
-      icon: "error",
-      title: message,
-      confirmButtonText: "ตกลง"
+      position:"center",
+      icon:"error",
+      title:message,
+      confirmButtonText:"ตกลง"
     });
     return false;
   }
 
   dateInput.classList.remove("is-invalid");
   timeInput.classList.remove("is-invalid");
-
-  // ยอมรับเฉพาะ d/m/yyyy เช่น 1/9/2026 และ 15/10/2026
   const dateMatch = chooseDate.match(/^([1-9]|[12]\d|3[01])\/([1-9]|1[0-2])\/(\d{4})$/);
+
   if(!dateMatch){
     return showDateError("รูปแบบวันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!");
   }
@@ -330,17 +212,14 @@ function checkDateFormat(){
   const userDate = new Date(year, month - 1, day);
   userDate.setHours(0,0,0,0);
 
-  // ป้องกันวันที่ไม่มีจริง เช่น 31/2/2026 หรือ 31/4/2026 รวมถึง leap year
   if(userDate.getDate() !== day || userDate.getMonth() !== month - 1 || userDate.getFullYear() !== year){
     return showDateError("วันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!");
   }
 
   const today = new Date();
   today.setHours(0,0,0,0);
-
   const minimumDate = new Date(today);
   minimumDate.setDate(minimumDate.getDate() + 3);
-
   const maximumDate = new Date(today);
   maximumDate.setDate(maximumDate.getDate() + maxDay);
 
@@ -356,24 +235,48 @@ function checkDateFormat(){
     return showDateError(`โปรดจองนัดล่วงหน้าอย่างน้อย 3 วัน และไม่เกิน ${maxDay} วัน`);
   }
 
-  if(userDate.getDay() === 0 || userDate.getDay() === 6){
+  const weekDay = userDate.getDay();
+  const isOldSchedule = userDate.getTime() < cutDate;
+
+  if(weekDay === 0 || weekDay === 6){
     return showDateError("งดนัดวันเสาร์และวันอาทิตย์!");
   }
 
-  if(!time){
-    displayError.textContent = "โปรดเลือกเวลานัด!";
+  if(isOldSchedule && weekDay === 5){
+    return showDateError("ก่อนวันที่ 5 ตุลาคม 2026 งดนัดวันศุกร์ โปรดเลือกวันอื่น!");
+  }
+
+  const morning = ["8:30","9:00","9:30","10:00","11:00"];
+  const afternoonFull = ["13:00","13:05","13:10","14:00","14:05","14:10"];
+  const afternoon = ["13:00","13:10","14:00","14:10"];
+  let allowedTimes;
+
+  if(isOldSchedule){
+    allowedTimes = weekDay === 1 || weekDay === 2 ? [...morning, ...afternoonFull] : afternoon;
+  } 
+  else if(weekDay === 1 || weekDay === 4){
+    allowedTimes = [...morning, ...afternoonFull];
+  }
+   else if(weekDay === 5){
+    allowedTimes = morning;
+  }
+   else {
+    allowedTimes = afternoon;
+  }
+
+  if(!time || !allowedTimes.includes(time)){
+    displayError.textContent = !time ? "โปรดเลือกเวลานัด!" : "เวลาที่เลือกไม่เปิดรับนัดในวันนี้ โปรดเลือกเวลาใหม่!";
     displayError.className = "mb-3 text-danger";
+    timeInput.value = "";
     timeInput.classList.add("is-invalid");
     timeInput.focus();
-
     setTimeout(function(){
       displayError.textContent = "";
       displayError.className = "mb-3";
     },5000);
-
     return false;
   }
-
+  
   displayError.textContent = "";
   displayError.className = "mb-3";
   return true;
