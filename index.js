@@ -704,125 +704,190 @@ async function callFullTime(userDate, elements){
 
 
 async function afterButtonClick(event) {
-    event.preventDefault();
-    clearValidationState();
 
-    const webId = getTokenFromUrl()
-    if(!webId){
+  event.preventDefault();
+
+  clearValidationState();
+
+  const webId = getTokenFromUrl();
+
+  if (!webId) {
+
+    await Swal.fire({
+      position: "center",
+      icon: "error",
+      title: "ข้อมูล Web ไม่ถูกต้อง",
+      text: "ไม่พบข้อมูล Web ID",
+      confirmButtonText: "ตกลง"
+    });
+
+    return;
+
+  }
+
+  if (!checkDateFormat()) {
+    return;
+  }
+
+  if (!validate()) {
+
+    Swal.fire({
+      position: "center",
+      icon: "error",
+      text: "โปรดระบุข้อมูลที่จำเป็นให้ครบ และกดยอมรับเงื่อนไขการจองคิว",
+      timer: 5000
+    });
+
+    setDisplayError(
+      "โปรดระบุข้อมูลที่จำเป็นให้ครบ และกดยอมรับเงื่อนไขการจองคิว",
+      "danger"
+    );
+
+    clearDisplayError(10000);
+
+    return;
+
+  }
+
+  const saveButton = document.getElementById("save-btn");
+
+  saveButton.disabled = true;
+
+  setDisplayError("กำลังบันทึกข้อมูล...", "success");
+
+  loadingStart();
+
+  const hn = "authen";
+
+  const name = document.getElementById("name");
+  const date = document.getElementById("datepicker");
+  const time = document.getElementById("time");
+  const tel = document.getElementById("tel");
+  const department = document.getElementById("department");
+  const insit = document.getElementById("insit");
+
+  const duration = 1;
+
+  const note = document.getElementById("note");
+
+  const acknowledgeWarning = document.getElementById(
+    "acknowledgeWarning"
+  );
+
+  const checkTxt =  acknowledgeWarning && acknowledgeWarning.checked  ? "yes"  : "no";
+
+  const obj = {
+    id: webId,
+    hn: hn,
+    name: name.value,
+    date: date.value,
+    time: time.value,
+    tel: tel.value,
+    department: department.value,
+    insit: insit.value,
+    duration: duration,
+    note: note.value,
+    checkTxt: checkTxt
+  };
+
+  try {
+
+    const fd = new FormData();
+
+    fd.append("action", "addRecord");
+    fd.append("data", JSON.stringify(obj));
+
+    const res = await api(mainUrl, {
+      method: "POST",
+      redirect: "follow",
+      mode: "cors",
+      body: fd
+    });
+
+    if (!res) {
+      throw new Error("ไม่พบข้อมูลตอบกลับจากระบบ");
+    }
+
+    // =====================================================
+    // Web ID ไม่ถูกต้อง
+    // =====================================================
+
+    if (res.status === "token_error") {
+
       await Swal.fire({
         position: "center",
         icon: "error",
-        title: "ข้อมูล Web ไม่ถูกต้อง",
-        text: "ไม่พบข้อมูล Web ID",
+        title: "ข้อมูล Web ID ไม่ถูกต้อง",
+        text: res.message || "โปรดตรวจสอบ Web link",
         confirmButtonText: "ตกลง"
       });
-      return
-    }
-
-    if (!checkDateFormat()) {
-      return;
-    }
-
-    if (!validate()) {
-      Swal.fire({
-        position: "center",
-        icon: "error",
-        text: "โปรดระบุข้อมูลที่จำเป็นให้ครบ และกดยอมรับเงื่อนไขการจองคิว",
-        timer: 5000
-
-      });
-      setDisplayError("โปรดระบุข้อมูลที่จำเป็นให้ครบ และกดยอมรับเงื่อนไขการจองคิว", "danger");
-      clearDisplayError(10000);      
 
       return;
-    } 
-    
 
-    const saveButton = document.getElementById("save-btn")
+    }
 
-    saveButton.disabled = true;
+    // =====================================================
+    // Shared Lock busy
+    // =====================================================
 
-    setDisplayError("กำลังบันทึกข้อมูล...", "success");
-    loadingStart();
+    if (res.status === "busy") {
 
-    //const dentist = "staff-3";
-    
-    const hn = "authen";
-    const name = document.getElementById("name");    
-    const date = document.getElementById("datepicker");
-    const time = document.getElementById("time");
-    const tel = document.getElementById("tel");
-    const department = document.getElementById("department");
-    const insit = document.getElementById("insit");   
-    const duration = 1; 
-    const note = document.getElementById("note");    
-    const acknowledgeWarning = document.getElementById("acknowledgeWarning");
-    const checkTxt = acknowledgeWarning && acknowledgeWarning.checked ? "yes" : "no";        
+      setDisplayError(
+        "ระบบกำลังประมวลผลรายการอื่น กรุณาลองใหม่อีกครั้ง",
+        "danger"
+      );
 
-    const obj = {
-      id:webId,
-      hn: hn,
-      name: name.value,
-      //dentist: dentist,
-      date: date.value,
-      time: time.value,
-      tel: tel.value,
-      department: department.value,
-      insit: insit.value,      
-      duration: duration,      
-      note: note.value,      
-      checkTxt: checkTxt
-    };
+      clearDisplayError(10000);
 
-    try{
-      const fd = new FormData();
-      fd.append("action", "addRecord");
-      fd.append("data", JSON.stringify(obj));
-
-      const res = await api(mainUrl, {
-        method: "POST",
-        redirect: "follow",
-        mode: "cors",
-        body: fd
-      });
-
-      if(!res) throw new Error("ไม่พบข้อมูลตอบกลับจากระบบ");
-
-      if(res.status === "token_error"){        
-
-        await Swal.fire({
-          position: "center",
-          icon: "error",
-          title: "ข้อมูล Web ID ไม่ถูกต้อง",
-          text: res.message || "โปรดตรวจสอบ Web link",
-          confirmButtonText: "ตกลง"
-        });
-        return 
-      }
-
-      if(res.status !== "success"){
-        throw new Error(res.message || "ระบบไม่สามารถบันทึกข้อมูลได้");
-      }
-
-      afterUserSubmit(res, obj)
-      
-    }catch(error){
-      console.error("afterButtonClick func error:", error);
-      
       await Swal.fire({
         position: "center",
-        icon: "error",
-        title: "พบข้อผิดพลาดในการบันทึก",
-        text: error.message || "กรุณาลองใหม่อีกครั้ง",
+        icon: "warning",
+        title: "ระบบกำลังประมวลผลรายการอื่น",
+        text: "กรุณารอสักครู่แล้วกดบันทึกใหม่",
         confirmButtonText: "ตกลง"
       });
 
-      
-    }finally{
-      console.log("afterButtonClick func end");
-      loadingEnd()
-      saveButton.disabled = false;
+      return;
+
     }
+
+    // =====================================================
+    // Backend Error
+    // =====================================================
+
+    if (res.status !== "success") {
+
+      throw new Error(
+        res.message || "ระบบไม่สามารถบันทึกข้อมูลได้"
+      );
+
+    }
+
+    // บันทึกสำเร็จ หรือคิวเต็มตาม Logic เดิม
+    afterUserSubmit(res, obj);
+
+  } catch (error) {
+
+    console.error("afterButtonClick func error:", error);
+
+    await Swal.fire({
+      position: "center",
+      icon: "error",
+      title: "พบข้อผิดพลาดในการบันทึก",
+      text: error.message || "กรุณาลองใหม่อีกครั้ง",
+      confirmButtonText: "ตกลง"
+    });
+
+  } finally {
+
+    console.log("afterButtonClick func end");
+
+    loadingEnd();
+
+    saveButton.disabled = false;
+
+  }
+
 }
 
 

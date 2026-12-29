@@ -34,7 +34,7 @@
           <div class="card-body">
 
             <div class="mb-3">
-              <input type="text" id="name" name="filltext"  class="form-control"
+              <input type="text" id="name" name="filltext"  class="form-control" autocomplete="off"
                 value="" placeholder="ชื่อ สกุล" required>
 
               <div class="invalid-feedback">กรุณากรอกชื่อและนามสกุล</div>
@@ -49,6 +49,7 @@
                 name="filltext"
                 class="form-control"
                 placeholder="เบอร์โทรศัพท์มือถือ"
+                autocomplete="off"
                 pattern="[0][0-9]{2}-[0-9]{7}"                
                 maxlength="11"
                 oninput="this.value = phoneFormat(this.value)"
