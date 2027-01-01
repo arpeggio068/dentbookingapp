@@ -380,6 +380,7 @@ async function afterDatePickerChange(){
   displayError.textContent = "ค้นหาคิวนัด โปรดรอสักครู่...";
   displayError.className = "text-success mb-3";
 
+  datepicker.disabled = true;
   await callFullTime(userdate, {
     saveBtn,
     timeSelect,
@@ -585,25 +586,25 @@ async function setAddViewInit(){
 
 async function callFullTime(userDate, elements){
   const {saveBtn, timeSelect, datepicker, displayError} = elements;
-  const webId = getTokenFromUrl();
-
-  if(!webId){
-    saveBtn.disabled = true;
-    timeSelect.disabled = true;
-    datepicker.value = "";
-    displayError.textContent = "";
-
-    await Swal.fire({
-      position: "center",
-      icon: "error",
-      title: "ข้อมูล Web ไม่ถูกต้อง",
-      text: "ไม่พบข้อมูล Web ID",
-      confirmButtonText: "ตกลง"
-    });
-    return false;
-  }
-
   try{
+    const webId = getTokenFromUrl();
+
+    if(!webId){
+      saveBtn.disabled = true;
+      timeSelect.disabled = true;
+      datepicker.value = "";
+      displayError.textContent = "";
+
+      await Swal.fire({
+        position: "center",
+        icon: "error",
+        title: "ข้อมูล Web ไม่ถูกต้อง",
+        text: "ไม่พบข้อมูล Web ID",
+        confirmButtonText: "ตกลง"
+      });
+      return false;
+    }
+
     const fd = new FormData();
     fd.append("action", "callFullTime");
     fd.append("data", JSON.stringify({id:webId, date:userDate}));
@@ -658,7 +659,7 @@ async function callFullTime(userDate, elements){
     return false;
 
   }finally{
-    console.log("callFullTime func end");
+    datepicker.disabled = false;
   }
 }
 
