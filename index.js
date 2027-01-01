@@ -1,4 +1,5 @@
 let disabledDaysArray = [];
+const cutDate = new Date(2027, 3, 2).setHours(0, 0, 0, 0); // 2 apr 2027
 let gName = "", gTel = "", gDepartment = "", gInsit = "", gNote = "";
 const tel_every_year = "064-9085153"
 
@@ -120,7 +121,7 @@ function getTokenFromUrl() {
       dayNamesMin:["อา","จ","อ","พ","พฤ","ศ","ส"],
       monthNames:["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"],
       beforeShowDay:function(date){
-        return [!disabledSet.has(date.toDateString()) && ![0,6].includes(date.getDay())];
+        return [!disabledSet.has(date.toDateString()) && getAppointmentTimes(date).length > 0];
       }
     };
 
@@ -177,6 +178,34 @@ function addDayToCurrentDate(days){
 } 
 
 
+function parseAppointmentDate(value){
+  try {
+    return $.datepicker.parseDate("d/m/yy", value);
+  } catch {
+    return null;
+  }
+}
+
+function getAppointmentTimes(date){
+  if(!date) return [];
+
+  const weekday = date.getDay();
+  const appointmentDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const isAfterCutDate = appointmentDay > cutDate;
+
+  if(weekday === 0 || weekday === 6) return [];
+  if(weekday === 5 && isAfterCutDate) return [];
+
+  const morning = ["8:30","9:00","9:30","10:00","11:00"];
+  const afternoonFull = ["13:00","13:05","13:10","14:00","14:05","14:10"];
+  const afternoon = ["13:00","13:10","14:00","14:10"];
+  const hasFullSchedule = weekday === 1 || weekday === 4;
+
+  if(hasFullSchedule) return [...morning, ...afternoonFull];
+  if(weekday === 5) return morning;
+  return isAfterCutDate ? [...morning, ...afternoon] : afternoon;
+}
+
 function checkDateFormat(){
   const dateInput = document.getElementById("datepicker");
   const timeInput = document.getElementById("time");
@@ -184,7 +213,6 @@ function checkDateFormat(){
   const chooseDate = dateInput.value.trim();
   const time = timeInput.value.trim();
   const maxDay = 75;
-  const cutDate = new Date(2026, 9, 5).setHours(0,0,0,0);
 
   function showDateError(message){
     dateInput.value = "";
@@ -200,68 +228,23 @@ function checkDateFormat(){
 
   dateInput.classList.remove("is-invalid");
   timeInput.classList.remove("is-invalid");
-  const dateMatch = chooseDate.match(/^([1-9]|[12]\d|3[01])\/([1-9]|1[0-2])\/(\d{4})$/);
-
-  if(!dateMatch){
-    return showDateError("รูปแบบวันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!");
-  }
-
-  const day = Number(dateMatch[1]);
-  const month = Number(dateMatch[2]);
-  const year = Number(dateMatch[3]);
-  const userDate = new Date(year, month - 1, day);
-  userDate.setHours(0,0,0,0);
-
-  if(userDate.getDate() !== day || userDate.getMonth() !== month - 1 || userDate.getFullYear() !== year){
+  const userDate = parseAppointmentDate(chooseDate);
+  if(!userDate){
     return showDateError("วันที่ไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!");
   }
 
-  const today = new Date();
-  today.setHours(0,0,0,0);
-  const minimumDate = new Date(today);
-  minimumDate.setDate(minimumDate.getDate() + 3);
-  const maximumDate = new Date(today);
-  maximumDate.setDate(maximumDate.getDate() + maxDay);
-
-  if(year > today.getFullYear() + 1){
-    return showDateError("ปีที่เลือกไม่ถูกต้อง โปรดเลือกจากปฏิทินเท่านั้น!");
-  }
-
-  if(disabledDaysArray.includes(chooseDate)){
+  if(disabledDaysArray.includes($.datepicker.formatDate("d/m/yy", userDate))){
     return showDateError("ตรงกับวันหยุดหรือวันที่งดให้บริการ โปรดเลือกวันอื่น!");
   }
 
-  if(userDate < minimumDate || userDate > maximumDate){
+  if(userDate < addDayToCurrentDate(3) || userDate > addDayToCurrentDate(maxDay)){
     return showDateError(`โปรดจองนัดล่วงหน้าอย่างน้อย 3 วัน และไม่เกิน ${maxDay} วัน`);
   }
 
-  const weekDay = userDate.getDay();
-  const isOldSchedule = userDate.getTime() < cutDate;
-
-  if(weekDay === 0 || weekDay === 6){
-    return showDateError("งดนัดวันเสาร์และวันอาทิตย์!");
-  }
-
-  if(isOldSchedule && weekDay === 5){
-    return showDateError("ก่อนวันที่ 5 ตุลาคม 2026 งดนัดวันศุกร์ โปรดเลือกวันอื่น!");
-  }
-
-  const morning = ["8:30","9:00","9:30","10:00","11:00"];
-  const afternoonFull = ["13:00","13:05","13:10","14:00","14:05","14:10"];
-  const afternoon = ["13:00","13:10","14:00","14:10"];
-  let allowedTimes;
-
-  if(isOldSchedule){
-    allowedTimes = weekDay === 1 || weekDay === 2 ? [...morning, ...afternoonFull] : afternoon;
-  } 
-  else if(weekDay === 1 || weekDay === 4){
-    allowedTimes = [...morning, ...afternoonFull];
-  }
-   else if(weekDay === 5){
-    allowedTimes = morning;
-  }
-   else {
-    allowedTimes = afternoon;
+  const allowedTimes = getAppointmentTimes(userDate);
+  if(!allowedTimes.length){
+    const closedDays = userDate.getDay() === 5 ? "วันศุกร์" : "วันเสาร์และวันอาทิตย์";
+    return showDateError(`งดนัด${closedDays} โปรดเลือกวันอื่น!`);
   }
 
   if(!time || !allowedTimes.includes(time)){
@@ -328,24 +311,7 @@ function checkDateFormat(){
 
 function resetTimeOption(){
   const dateStr = $('#datepicker').val();
-  const appointmentDate = new Date(convertDateStr(dateStr));
-  const day = appointmentDate.getDay();
-  const cutDate = new Date(2026, 9, 5).setHours(0,0,0,0);
-  const morning = ["8:30","9:00","9:30","10:00","11:00"];
-  const afternoonFull = ["13:00","13:05","13:10","14:00","14:05","14:10"];
-  const afternoon = ["13:00","13:10","14:00","14:10"];
-  let times = [];
-  if(!Number.isNaN(appointmentDate.getTime())){
-    if(appointmentDate.setHours(0,0,0,0) < cutDate){
-      times = day <= 2 ? [...morning, ...afternoonFull] : afternoon;
-    } else if(day === 1 || day === 4){
-      times = [...morning, ...afternoonFull];
-    } else if(day === 5){
-      times = morning;
-    } else {
-      times = afternoon;
-    }
-  }
+  const times = getAppointmentTimes(parseAppointmentDate(dateStr));
   let optionHTML = '<option disabled selected value="">เลือกเวลา</option>';
   optionHTML += times.map(time => `<option value="${time}">${time}</option>`).join("");
   document.getElementById('time').innerHTML = optionHTML;
@@ -363,16 +329,11 @@ function setTimeSelector(timeArray){
     if(bookedTimes.has(option.value.trim())) option.remove();
   });
 
-  const pM = new Set([
-    "13:00","13:05","13:10","13:30","14:00",
-    "14:05","14:10","14:30","15:00"
-  ]);
+  const appointmentDate = parseAppointmentDate($("#datepicker").val());
+  const afternoonSlots = getAppointmentTimes(appointmentDate)
+    .filter(time => Number(time.split(":")[0]) >= 12);
 
-  const bookedPmCount = [...bookedTimes]
-    .filter(time => pM.has(time))
-    .length;
-
-  if(bookedPmCount === pM.size){
+  if(afternoonSlots.length > 0 && afternoonSlots.every(time => bookedTimes.has(time))){
     Swal.fire({
       position: "center",
       icon: "warning",
